@@ -1,17 +1,16 @@
-import { db } from "./db";
+import {eq} from "drizzle-orm"
+import {db} from "./db/index"
+import { usersTable } from "./db/schema/users";
 
 const main= async()=>{
+    const allUsers= await db.select().from(usersTable)
+    console.log(allUsers)
 
-    try{
-    const result= await db.execute<{now: Date}>("select now()")
-    console.log("Database connected successfully!!!")
-    console.log(result.rows)
-    }catch(error){
-        console.error("Database connection failed: ", error)
-        process.exitCode=1
-    }finally{
-        await db.$client.end()
-    }
+    const [selectedUser]= await db.select().from(usersTable).where(eq(usersTable.email, "jamal@gmail.com"))
+    console.log(selectedUser)
+
+    await db.$client.end()
+
 }
 
 main()
